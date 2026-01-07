@@ -1,0 +1,10 @@
+langchain 
+langchain-text-splitters 
+langchain-community 
+langchain-core
+langchain-chroma
+bs4
+langchain-google-genai
+flask
+duckduckgo-search
+ddgs
