@@ -8,3 +8,5 @@ langchain-google-genai
 flask
 duckduckgo-search
 ddgs
+SpeechRecognition
+pydub

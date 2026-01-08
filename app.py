@@ -1,4 +1,7 @@
 import os
+import tempfile
+import speech_recognition as sr
+from pydub import AudioSegment
 from flask import Flask, render_template, request, jsonify, session
 import getpass
 from langchain.chat_models import init_chat_model
@@ -122,6 +125,50 @@ def chat():
         return jsonify({"response": bot_response})
     except Exception as e:
         return jsonify({"response": f"Sorry, an error occurred: {str(e)}"}), 500
+
+@app.route('/stt', methods=['POST'])
+def stt():
+    if 'audio' not in request.files:
+        return jsonify({'error': 'No audio file provided'}), 400
+
+    audio_file = request.files['audio']
+    if audio_file.filename == '':
+        return jsonify({'error': 'No selected file'}), 400
+
+    # Create temporary files
+    with tempfile.NamedTemporaryFile(suffix=".webm", delete=False) as temp_webm:
+        audio_file.save(temp_webm.name)
+        webm_path = temp_webm.name
+    
+    wav_path = webm_path.replace(".webm", ".wav")
+
+    try:
+        # Convert webm to wav (since pydub uses ffmpeg, ensure it is installed)
+        audio = AudioSegment.from_file(webm_path)
+        audio.export(wav_path, format="wav")
+
+        # Initialize recognizer
+        recognizer = sr.Recognizer()
+
+        # Process audio file
+        with sr.AudioFile(wav_path) as source:
+            audio_data = recognizer.record(source)
+            # Recognize speech using Google Speech Recognition
+            text = recognizer.recognize_google(audio_data)
+            return jsonify({'text': text})
+
+    except sr.UnknownValueError:
+        return jsonify({'error': 'Google Speech Recognition could not understand audio'}), 400
+    except sr.RequestError as e:
+        return jsonify({'error': f'Could not request results from Google Speech Recognition service; {e}'}), 500
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+    finally:
+        # Cleanup
+        if os.path.exists(webm_path):
+            os.remove(webm_path)
+        if os.path.exists(wav_path):
+            os.remove(wav_path)
 
 if __name__ == '__main__':
     app.run(port=5000)
