@@ -13,6 +13,9 @@ from langchain_chroma import Chroma
 from langchain_community.tools import DuckDuckGoSearchResults
 from langchain_community.document_loaders import WebBaseLoader
 import uuid
+from gtts import gTTS
+from flask import Response
+from langdetect import detect
 
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
@@ -169,6 +172,40 @@ def stt():
             os.remove(webm_path)
         if os.path.exists(wav_path):
             os.remove(wav_path)
+
+@app.route('/tts', methods=['POST'])
+def tts():
+    data = request.get_json()
+    text = data.get("text", "").strip()
+
+    if not text:
+        return jsonify({"error": "No text provided"}), 400
+
+    try:
+        try:
+            lang = detect(text)
+        except:
+            lang = "en"
+
+        if lang not in ["en", "vi", "fr", "de", "es", "ja", "ko", "zh-cn"]:
+            lang = "en"
+
+        with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as temp_audio:
+            tts = gTTS(text=text, lang=lang)
+            tts.save(temp_audio.name)
+            audio_path = temp_audio.name
+
+        with open(audio_path, "rb") as f:
+            audio_bytes = f.read()
+
+        return Response(audio_bytes, mimetype="audio/mpeg")
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    finally:
+        if os.path.exists(audio_path):
+            os.remove(audio_path)
 
 if __name__ == '__main__':
     app.run(port=5000)

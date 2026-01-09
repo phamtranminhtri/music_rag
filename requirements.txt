@@ -10,3 +10,5 @@ duckduckgo-search
 ddgs
 SpeechRecognition
 pydub
+gtts
+langdetect

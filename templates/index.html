@@ -51,10 +51,25 @@
             border-radius: 18px;
             line-height: 1.4;
         }
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message.bot .message-content-wrapper {
+            max-width: 80%;
+        }
+
+        .message.bot .speaker-btn {
+            flex-shrink: 0;
+        }
         .user .message-content {
             background: #4a90a4;
             color: white;
             border-bottom-right-radius: 4px;
+        }
+        .speaker-btn {
+            font-size: 20px;
+            padding: 4px;
         }
         .bot .message-content {
             background: #e9e9eb;
@@ -116,6 +131,22 @@
             color: #666;
             font-style: italic;
         }
+        .message-content-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .speaker-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .speaker-btn:hover {
+            opacity: 0.7;
+        }
     </style>
 </head>
 <body>
@@ -125,7 +156,12 @@
         </div>
         <div class="chat-messages" id="chatMessages">
             <div class="message bot">
-                <div class="message-content">Hello! I can answer questions about music. Ask me anything about music theory, instruments, genres, or current music trends!</div>
+                <div class="message-content-wrapper">
+                    <div class="message-content">
+                        Hello! I can answer questions about music. Ask me anything about music theory, instruments, genres, or current music trends!
+                    </div>
+                    <button class="speaker-btn" onclick="playTTS(this)">🔊</button>
+                </div>
             </div>
         </div>
         <div class="chat-input">
@@ -235,7 +271,20 @@
         function addMessage(content, isUser) {
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
-            messageDiv.innerHTML = `<div class="message-content">${escapeHtml(content)}</div>`;
+
+            if (isUser) {
+                messageDiv.innerHTML = `
+                    <div class="message-content">${escapeHtml(content)}</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-content-wrapper">
+                        <div class="message-content">${escapeHtml(content)}</div>
+                        <button class="speaker-btn" onclick="playTTS(this)">🔊</button>
+                    </div>
+                `;
+            }
+
             chatMessages.appendChild(messageDiv);
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
@@ -285,6 +334,40 @@
             sendBtn.disabled = false;
             messageInput.focus();
         }
+
+        async function playTTS(button) {
+        const text = button.previousElementSibling.textContent;
+        button.disabled = true;
+
+        try {
+            const response = await fetch('/tts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text })
+            });
+
+            if (!response.ok) {
+                throw new Error('TTS failed');
+            }
+
+            const audioBlob = await response.blob();
+            const audioUrl = URL.createObjectURL(audioBlob);
+
+            const audio = new Audio(audioUrl);
+            audio.play();
+
+            audio.onended = () => {
+                URL.revokeObjectURL(audioUrl);
+                button.disabled = false;
+            };
+
+        } catch (err) {
+            console.error(err);
+            alert('Cannot play audio');
+            button.disabled = false;
+        }
+    }
+
     </script>
 </body>
 </html>
