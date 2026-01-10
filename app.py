@@ -91,14 +91,15 @@ def retrieve_context(query: str):
 # Construct agent
 tools = [retrieve_context, web_search, web_loader]
 prompt = (
-    "Use the tools to help answer user queries about Music."
+    "Use the tools to help answer user queries about Music. "
     "You have access 3 tools. "
     "Tool 1, `retrieve_context` retrieves relevant information using RAG (Wikipedia entries in English about Music). "
     "Tool 2, `web_search` retrieves URL, Snippet, Title web search result. "
     "Tool 3, `web_loader` retrieves all text from a HTML webpage. "
-    "For basic, classic query about music, use tool 1 (RAG) "
-    "For query that need new, up to date info, or if tool 1 did not provide relevant info, use tool 2 and 3 (Web) "
-    "Do not answer questions unrelated to Music."
+    "For basic, classic query about music, use tool 1 (RAG). "
+    "For query that need new, up to date info, or if tool 1 did not provide relevant info, use tool 2 and 3 (Web). "
+    "Do not answer questions unrelated to Music. "
+    "It is currently January 2026."
 )
 agent = create_agent(model, tools, system_prompt=prompt, checkpointer=InMemorySaver())
 
