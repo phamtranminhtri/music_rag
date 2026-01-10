@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Music Chat Assistant</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -165,6 +166,76 @@
         .speaker-btn:hover {
             opacity: 0.7;
         }
+
+        /* Markdown content styles */
+        .message-content h1, .message-content h2, .message-content h3, 
+        .message-content h4, .message-content h5, .message-content h6 {
+            margin: 0.5em 0 0.3em 0;
+            line-height: 1.3;
+        }
+        .message-content h1 { font-size: 1.4em; }
+        .message-content h2 { font-size: 1.25em; }
+        .message-content h3 { font-size: 1.1em; }
+        .message-content p {
+            margin: 0.5em 0;
+        }
+        .message-content p:first-child {
+            margin-top: 0;
+        }
+        .message-content p:last-child {
+            margin-bottom: 0;
+        }
+        .message-content ul, .message-content ol {
+            margin: 0.5em 0;
+            padding-left: 1.5em;
+        }
+        .message-content li {
+            margin: 0.25em 0;
+        }
+        .message-content code {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 0.15em 0.4em;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+        .message-content pre {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 0.75em;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 0.5em 0;
+        }
+        .message-content pre code {
+            background: none;
+            padding: 0;
+        }
+        .message-content blockquote {
+            border-left: 3px solid #4a90a4;
+            margin: 0.5em 0;
+            padding-left: 1em;
+            color: #555;
+        }
+        .message-content a {
+            color: #4a90a4;
+            text-decoration: underline;
+        }
+        .message-content strong {
+            font-weight: 600;
+        }
+        .message-content table {
+            border-collapse: collapse;
+            margin: 0.5em 0;
+            width: 100%;
+        }
+        .message-content th, .message-content td {
+            border: 1px solid #ccc;
+            padding: 0.4em 0.6em;
+            text-align: left;
+        }
+        .message-content th {
+            background: rgba(0, 0, 0, 0.05);
+        }
     </style>
 </head>
 <body>
@@ -295,9 +366,11 @@
                     <div class="message-content">${escapeHtml(content)}</div>
                 `;
             } else {
+                // Render markdown for bot responses
+                const renderedContent = marked.parse(content);
                 messageDiv.innerHTML = `
                     <div class="message-content-wrapper">
-                        <div class="message-content">${escapeHtml(content)}</div>
+                        <div class="message-content markdown-content">${renderedContent}</div>
                         <button class="speaker-btn" onclick="playTTS(this)">🔊</button>
                     </div>
                 `;
