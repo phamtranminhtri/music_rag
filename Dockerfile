@@ -15,8 +15,6 @@ COPY app.py requirements.txt ./
 
 RUN pip install -r requirements.txt
 
-# hard coded key for quick demo
-ENV GOOGLE_API_KEY=AIzaSyCFKshjOy7HORcqDVTZ-qEWWoUJdhamHUk
 
 ENTRYPOINT [ "python", "app.py" ]
 
