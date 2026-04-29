@@ -21,7 +21,10 @@ app = Flask(__name__)
 app.secret_key = os.urandom(24)
 
 # Setup API keys
-os.environ["GOOGLE_API_KEY"] = getpass.getpass("Enter API key for Google Gemini: ")
+if not os.getenv("GOOGLE_API_KEY"):
+    os.environ["GOOGLE_API_KEY"] = getpass.getpass("Enter API key for Google Gemini: ")
+else:
+    print("API key already set!")
 
 # Chat model
 model = init_chat_model("google_genai:gemini-2.5-flash")
@@ -209,4 +212,4 @@ def tts():
             os.remove(audio_path)
 
 if __name__ == '__main__':
-    app.run(port=5000)
+    app.run(host='0.0.0.0', port=5000)
