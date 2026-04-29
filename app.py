@@ -178,7 +178,7 @@ def stt():
             os.remove(wav_path)
 
 @app.route('/tts', methods=['POST'])
-def tts():
+def tts(): 
     data = request.get_json()
     text = data.get("text", "").strip()
 
